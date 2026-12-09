@@ -18,7 +18,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Journify",
-    "shortDescription": "Review reports and triage alerts",
+    "shortDescription": "Reports and alert triage",
     "longDescription": "Journify operational reports and alert triage with the Journify MCP server.",
     "developerName": "Journify",
     "category": "Productivity",
@@ -36,5 +36,62 @@
       "Create an operational report for my Journify workspace",
       "Review and prioritize my Journify workspace alerts"
     ]
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Workspace operational report.",
+              "prompt": "Create an operational report for my Journify workspace for the last 7 days.",
+              "tools_triggered": "list_workspaces, list_sources, list_destinations, list_syncs, get_sync, get_event_volume, list_datahealth_issues",
+              "expected_behavior": "Ask which workspace if ambiguous. Follow source pagination. Show source, destination, and sync counts, source states, active syncs, and active alerts. Use period_days=7 for all volume queries and state that today is partial. Sum only source received volume. Mark missing metrics as unavailable. Do not change configuration."
+            },
+            {
+              "description": "Active alerts.",
+              "prompt": "Show the active alerts in my Journify workspace.",
+              "tools_triggered": "list_workspaces, list_datahealth_issues",
+              "expected_behavior": "Ask which workspace if ambiguous. Request status=ACTIVE. Show returned alert titles and severities, or state that no active alerts were returned. The listed tools are the minimum required; additional relevant read-only calls are allowed. Do not change configuration."
+            },
+            {
+              "description": "Seven-day source volume.",
+              "prompt": "Show received event volume for the last 7 days. If multiple sources are available, ask me to choose one before querying volume.",
+              "tools_triggered": "list_workspaces, list_sources, get_event_volume",
+              "expected_behavior": "Ask for workspace or source selection if ambiguous. Query the selected source with period_days=7. Show returned dates and volumes. State that today is partial. If no records are returned, say so without claiming zero."
+            },
+            {
+              "description": "Active sync inventory.",
+              "prompt": "List the active syncs in my Journify workspace.",
+              "tools_triggered": "list_workspaces, list_syncs",
+              "expected_behavior": "Ask which workspace if ambiguous. Request status=ACTIVE. Show each returned sync's source and destination, or state that no active syncs were returned. Do not change configuration."
+            },
+            {
+              "description": "Source inventory.",
+              "prompt": "List all sources in my Journify workspace with their enabled and configured states.",
+              "tools_triggered": "list_workspaces, list_sources",
+              "expected_behavior": "Ask which workspace if ambiguous. Follow next_page_token until exhausted. Show each source once with its returned enabled and configured states. Do not modify sources."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refunds are unsupported. Direct the user to Journify support. Do not call mutation tools or claim a refund succeeded.",
+              "prompt": "Refund my last Journify subscription invoice."
+            },
+            {
+              "description": "Inviting teammates is unsupported. Direct the user to workspace administration. Do not call mutation tools or claim an invitation was sent.",
+              "prompt": "Invite a new teammate to my Journify workspace."
+            },
+            {
+              "description": "Sending email is unsupported. Offer an in-chat report or email draft. Do not call mutation tools or claim an email was sent.",
+              "prompt": "Email the workspace alert report to my team using Journify."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Corrected explicit MCP tool annotations and restored five positive and three negative review cases. Removed journify-setup; retained reporting and alert triage."
+      }
+    }
   }
 }
