@@ -21,7 +21,7 @@ Clarify the request scope before continuing:
 1. Call `list_sources`, `list_destinations`, and `list_syncs`. Report their total counts at the top of the report. For total volume, sum the received-event volume returned by `get_event_volume` for each source. Do not add sync volume to this total because it can count the same event more than once.
 2. Build a sources table with each source's name, app, enabled/configured state, creation date, and received-event volume from `get_event_volume`.
 3. Call `list_syncs` with status `ACTIVE`. For every active sync, call `get_sync` and `get_event_volume`. Build an active-syncs table with source, destination, volume, number of connected event mappings, creation date, and active issue count.
-4. Call `list_issues` with status `ACTIVE`. Include the remaining alerts to fix, ordered by severity and last detected time.
+4. Call `list_datahealth_issues` with status `ACTIVE`. Include the remaining alerts to fix, ordered by severity and last detected time.
 
 State the reporting period returned by each volume or coverage tool. Clearly distinguish unavailable metrics from zero values.
 
